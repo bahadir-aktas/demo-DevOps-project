@@ -1,7 +1,9 @@
-pipeline {
+pipeline
+{
     agent any
 
-    environment {
+    environment
+    {
         CONTAINER_NAME = 'flask_api-container'  // Name of the already running container
         API_URL = 'http://localhost:5000'    // URL for your API
     }
@@ -51,7 +53,8 @@ pipeline {
         {
             steps
             {
-                
+                echo 'The "Test API" stage has failed. Handling failure here.'
+                echo 'Please check the container status and API availability.'
             }
         }
     }
