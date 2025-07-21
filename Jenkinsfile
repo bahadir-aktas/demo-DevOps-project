@@ -5,7 +5,7 @@ pipeline
     environment
     {
         CONTAINER_NAME = 'flask_api-container'  // Name of the already running container
-        API_URL = 'http://localhost:5000'    // URL for your API
+        API_URL = 'http://localhost:500'    // URL for your API
     }
 
     stages
@@ -30,7 +30,7 @@ pipeline
                         }
 
                         // Send a request to the API
-                        def apiResponse = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${API_UR}", returnStdout: true).trim()
+                        def apiResponse = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${API_URL}", returnStdout: true).trim()
 
                         // Check if the HTTP response code is 200 (OK)
                         if (apiResponse == "200")
