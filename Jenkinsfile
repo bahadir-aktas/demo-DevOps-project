@@ -6,17 +6,24 @@ pipeline {
         API_URL = 'http://localhost:5000'    // URL for your API
     }
 
-    stages {
-        stage('Test API') {
-            steps {
-                script {
-                    try {
+    stages
+    {
+        stage('Test API')
+        {
+            steps
+            {
+                script
+                {
+                    try
+                    {
                         // Check if the container is running
                         def containerStatus = sh(script: "docker ps --filter 'name=${CONTAINER_NAME}' --format '{{.Status}}'", returnStdout: true).trim()
 
-                        if (containerStatus == "") {
+                        if (containerStatus == "")
+                        {
                             error("Docker container ${CONTAINER_NAME} is not running!")
-                        } else {
+                        } else
+                        {
                             echo "Container ${CONTAINER_NAME} is running."
                         }
 
@@ -24,16 +31,27 @@ pipeline {
                         def apiResponse = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${API_URL}", returnStdout: true).trim()
 
                         // Check if the HTTP response code is 200 (OK)
-                        if (apiResponse == "200") {
+                        if (apiResponse == "200")
+                        {
                             echo "API is reachable. HTTP Status: ${apiResponse}"
-                        } else {
+                        } else
+                        {
                             error("API is not reachable. HTTP Status: ${apiResponse}")
                         }
 
-                    } catch (Exception e) {
+                    } catch (Exception e)
+                    {
                         error("Test failed: ${e.message}")
                     }
                 }
+            }
+        }
+
+        stage('if it fails?')
+        {
+            steps
+            {
+                
             }
         }
     }
