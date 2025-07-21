@@ -30,7 +30,7 @@ pipeline
                         }
 
                         // Send a request to the API
-                        def apiResponse = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${API_URL}", returnStdout: true).trim()
+                        def apiResponse = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${API_UR}", returnStdout: true).trim()
 
                         // Check if the HTTP response code is 200 (OK)
                         if (apiResponse == "200")
