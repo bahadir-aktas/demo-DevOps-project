@@ -7,25 +7,19 @@ pipeline {
     }
 
     stages {
-        stage('Check if Container is Running') {
-            steps {
-                script {
-                    // Check if the container is running
-                    def containerStatus = sh(script: "docker ps --filter 'name=${CONTAINER_NAME}' --format '{{.Status}}'", returnStdout: true).trim()
-
-                    if (containerStatus == "") {
-                        error("Docker container ${CONTAINER_NAME} is not running!")
-                    } else {
-                        echo "Container ${CONTAINER_NAME} is running."
-                    }
-                }
-            }
-        }
-
         stage('Test API') {
             steps {
                 script {
                     try {
+                        // Check if the container is running
+                        def containerStatus = sh(script: "docker ps --filter 'name=${CONTAINER_NAME}' --format '{{.Status}}'", returnStdout: true).trim()
+
+                        if (containerStatus == "") {
+                            error("Docker container ${CONTAINER_NAME} is not running!")
+                        } else {
+                            echo "Container ${CONTAINER_NAME} is running."
+                        }
+
                         // Send a request to the API
                         def apiResponse = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${API_URL}", returnStdout: true).trim()
 
@@ -35,8 +29,9 @@ pipeline {
                         } else {
                             error("API is not reachable. HTTP Status: ${apiResponse}")
                         }
+
                     } catch (Exception e) {
-                        error("API request failed: ${e.message}")
+                        error("Test failed: ${e.message}")
                     }
                 }
             }
