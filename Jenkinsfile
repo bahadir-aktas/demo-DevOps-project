@@ -25,54 +25,21 @@ pipeline {
         stage('Test API') {
             steps {
                 script {
-                    // Try to reach the API (retrying a few times in case of intermittent failures)
-                    def retries = 3
-                    def apiReachable = false
+                    try {
+                        // Send a request to the API
+                        def apiResponse = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${API_URL}", returnStdout: true).trim()
 
-                    for (int i = 1; i <= retries; i++) {
-                        try {
-                            // Send a request to the API
-                            def apiResponse = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${API_URL}", returnStdout: true).trim()
-
-                            // Check if the HTTP response code is 200 (OK)
-                            if (apiResponse == "200") {
-                                apiReachable = true
-                                echo "API is reachable. HTTP Status: ${apiResponse}"
-                                break // Exit the loop if the API is reachable
-                            } else {
-                                echo "API is not reachable. HTTP Status: ${apiResponse}"
-                            }
-                        } catch (Exception e) {
-                            echo "Attempt ${i} failed: ${e.message}"
+                        // Check if the HTTP response code is 200 (OK)
+                        if (apiResponse == "200") {
+                            echo "API is reachable. HTTP Status: ${apiResponse}"
+                        } else {
+                            error("API is not reachable. HTTP Status: ${apiResponse}")
                         }
-
-                        // Sleep before retrying
-                        if (!apiReachable && i < retries) {
-                            echo "Retrying in 5 seconds..."
-                            sleep 5
-                        }
-                    }
-
-                    // If API is still not reachable after retries, fail the pipeline
-                    if (!apiReachable) {
-                        error("API could not be reached after ${retries} attempts.")
+                    } catch (Exception e) {
+                        error("API request failed: ${e.message}")
                     }
                 }
             }
-        }
-    }
-
-    post {
-        always {
-            cleanWs() // Clean workspace
-        }
-
-        success {
-            echo 'Pipeline executed successfully'
-        }
-
-        failure {
-            echo 'Pipeline failed'
         }
     }
 }
