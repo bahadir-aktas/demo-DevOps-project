@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     environment {
-        CONTAINER_NAME = 'my-api-container'  // Name of the already running container
-        API_URL = 'http://localhost:8080'    // URL for your API
+        CONTAINER_NAME = 'flask_api-container'  // Name of the already running container
+        API_URL = 'http://localhost:5000'    // URL for your API
     }
 
     stages {
