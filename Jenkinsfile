@@ -5,7 +5,7 @@ pipeline
     environment
     {
         CONTAINER_NAME = 'flask_api-container'  // Name of the already running container
-        API_URL = 'http://localhost:500'    // URL for your API
+        API_URL = 'http://localhost:5000'// URL for your API
     }
 
     stages
