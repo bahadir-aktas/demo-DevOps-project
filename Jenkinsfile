@@ -67,8 +67,10 @@ pipeline
                         // Send a request to the API
                          def apiResponseRaw = sh(script: "curl -s ${API_URL}", returnStdout: true).trim()
                          echo "Raw API response: ${apiResponseRaw}"
+
                          def jsonResponse = new groovy.json.JsonSlurper().parseText(apiResponseRaw)
                          def message = jsonResponse.message?.toString()
+                         echo "message: ${message}"
 
                          if (message)
                          {
