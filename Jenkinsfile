@@ -67,7 +67,7 @@ pipeline
                         def apiResponseRaw = sh(script: "curl -s ${API_URL}", returnStdout: true).trim()
 
 
-                        def jsonResponse = readJSON text: apiResponseRaw
+                        def jsonResponse = new groovy.json.JsonSlurper().parseText(apiResponseRaw)
                         env.apiResponse = jsonResponse.message
 
 
@@ -80,7 +80,7 @@ pipeline
                     } catch (Exception e)
                     {
                         error("Test failed: ${e.message}")
-                    }
+                    }   
                 }
             }
         }
