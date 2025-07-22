@@ -70,17 +70,18 @@ pipeline
                         def jsonResponse = new groovy.json.JsonSlurper().parseText(apiResponseRaw)
                         env.apiResponse = jsonResponse.message
 
-
-                       if (env.apiResponse) {
-                           echo "API Response: ${env.apiResponse}"
-                       } else {
+                       if (env.apiResponse)
+                       {
+                           echo "API Response stored in environment variable."
+                       } else
+                       {
                            error("API response does not contain 'message'.")
                        }
 
                     } catch (Exception e)
                     {
                         error("Test failed: ${e.message}")
-                    }   
+                    }
                 }
             }
         }
@@ -119,7 +120,13 @@ pipeline
             {
                 script
                 {
-                   echo "API Response from previous stage: ${env.apiResponse}"
+                   if (env.apiResponse)
+                   {
+                       echo "API Response from previous stage: ${env.apiResponse}"
+                   } else
+                   {
+                       error("API response was not available from the previous stage.")
+                   }
                 }
             }
         }
