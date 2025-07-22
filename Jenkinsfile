@@ -72,7 +72,7 @@ pipeline
 
                          if (message)
                          {
-                            env.apiResponse = message
+                            env.apiResponse = message.toString()
                             echo "API Response stored in env: ${env.apiResponse}"
                          } else
                          {
