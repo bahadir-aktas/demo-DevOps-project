@@ -65,23 +65,23 @@ pipeline
                         }
 
                         // Send a request to the API
-                       def apiResponseRaw = sh(script: "curl -s ${API_URL}", returnStdout: true).trim()
-                       echo "Raw API response: ${apiResponseRaw}"
+                         def apiResponseRaw = sh(script: "curl -s ${API_URL}", returnStdout: true).trim()
+                         echo "Raw API response: ${apiResponseRaw}"
+                         def jsonResponse = new groovy.json.JsonSlurper().parseText(apiResponseRaw)
+                         def message = jsonResponse.message?.toString()
 
-                       def jsonResponse = new groovy.json.JsonSlurper().parseText(apiResponseRaw)
-                       env.apiResponse = jsonResponse.message?.toString()
-
-                       echo "Saved to env.apiResponse: ${env.apiResponse}"
-
-                       if (!env.apiResponse)
-                       {
-                           error("API response does not contain 'message'.")
-                       }
-
-                    } catch (Exception e)
-                    {
-                        error("Test failed: ${e.message}")
-                    }
+                         if (message)
+                         {
+                            env.apiResponse = message
+                            echo "API Response stored in env: ${env.apiResponse}"
+                         } else
+                         {
+                            error("API response does not contain 'message'.")
+                         }
+                         } catch (Exception e)
+                         {
+                            error("Test failed: ${e.message}")
+                         }
                 }
             }
         }
