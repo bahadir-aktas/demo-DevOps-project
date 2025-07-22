@@ -43,6 +43,7 @@ pipeline
                 anyOf
                 {
                     expression { params.SELECT_STAGE == 'API_Test' }
+                    expression { params.SELECT_STAGE == 'Test_Logs' }
                     expression { params.SELECT_STAGE == 'ALL' }
                 }
             }
@@ -68,12 +69,12 @@ pipeline
                        echo "Raw API response: ${apiResponseRaw}"
 
                        def jsonResponse = new groovy.json.JsonSlurper().parseText(apiResponseRaw)
-                       def message = jsonResponse.message?.toString()
+                       env.apiResponse = jsonResponse.message?.toString()
 
-                       if (message) {
-                           env.apiResponse = message
-                           echo "API Response stored in env: ${env.apiResponse}"
-                       } else {
+                       echo "Saved to env.apiResponse: ${env.apiResponse}"
+
+                       if (!env.apiResponse)
+                       {
                            error("API response does not contain 'message'.")
                        }
 
@@ -119,13 +120,14 @@ pipeline
             {
                 script
                 {
-                   if (env.apiResponse)
-                   {
-                       echo "API Response from previous stage: ${env.apiResponse}"
-                   } else
-                   {
-                       error("API response was not available from the previous stage.")
-                   }
+                   echo "Checking env.apiResponse: ${env.apiResponse}"
+                    if (env.apiResponse)
+                    {
+                        echo "✅ API Response from previous stage: ${env.apiResponse}"
+                    } else
+                    {
+                        error("🚫 API response was not available from the previous stage. Did API_Test run?")
+                    }
                 }
             }
         }
