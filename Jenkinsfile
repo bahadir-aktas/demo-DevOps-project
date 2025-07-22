@@ -2,6 +2,13 @@ pipeline
 {
     agent any
 
+    parameters
+    {
+        choice(name: 'SELECT_STAGE',
+                choices: ['ALL', 'Sanity_Test','API_Test','Test','Test_Logs'],
+                description: 'Select stage to run.' )
+    }
+
     environment
     {
         CONTAINER_NAME = 'flask_api-container'  // Name of the already running container
@@ -10,8 +17,31 @@ pipeline
 
     stages
     {
-        stage('Test API')
+        stage('Sanity_Test')
         {
+            when
+            {
+                anyOf
+                {
+                    expression { params.SELECT_STAGE == 'Sanity_Test' }
+                    expression { params.SELECT_STAGE == 'ALL' }
+                }
+            }
+            steps
+            {
+
+            }
+        }
+        stage('API_Test')
+        {
+            when
+            {
+                anyOf
+                {
+                    expression { params.SELECT_STAGE == 'API_Test' }
+                    expression { params.SELECT_STAGE == 'ALL' }
+                }
+            }
             steps
             {
                 script
@@ -49,12 +79,36 @@ pipeline
             }
         }
 
-        stage('if it fails?')
+        stage('Test')
         {
+            when
+            {
+                anyOf
+                {
+                    expression { params.SELECT_STAGE == 'Test' }
+                    expression { params.SELECT_STAGE == 'ALL' }
+                }
+            }
             steps
             {
-                echo 'The "Test API" stage has failed. Handling failure here.'
-                echo 'Please check the container status and API availability.'
+
+            }
+        }
+
+        stage('Test_Logs')
+        {
+            when
+            {
+                anyOf
+                {
+                    expression { params.SELECT_STAGE == 'Test_Logs'}
+                    expression { params.SELECT_STAGE == 'Test'}
+                    expression { params.SELECT_STAGE == 'ALL'}
+                }
+            }
+            steps
+            {
+
             }
         }
     }
