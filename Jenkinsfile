@@ -120,13 +120,12 @@ pipeline
             {
                 script
                 {
-                   echo "Checking env.apiResponse: ${env.apiResponse}"
                     if (env.apiResponse)
                     {
-                        echo "✅ API Response from previous stage: ${env.apiResponse}"
+                        echo "API Response from previous stage: ${env.apiResponse}"
                     } else
                     {
-                        error("🚫 API response was not available from the previous stage. Did API_Test run?")
+                        error("API response was not available from the previous stage.")
                     }
                 }
             }
