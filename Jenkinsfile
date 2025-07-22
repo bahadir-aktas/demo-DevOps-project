@@ -13,7 +13,7 @@ pipeline
     {
         CONTAINER_NAME = 'flask_api-container'  // Name of the already running container
         API_URL = 'http://localhost:5000'// URL for your API
-        apiResponse = ''
+        apiResponse = 's'
     }
 
     stages
@@ -72,7 +72,7 @@ pipeline
 
                          if (message)
                          {
-                            env.apiResponse = message.toString()
+                            env.apiResponse = message
                             echo "API Response stored in env: ${env.apiResponse}"
                          } else
                          {
