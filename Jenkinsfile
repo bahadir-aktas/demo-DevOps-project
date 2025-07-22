@@ -5,14 +5,15 @@ pipeline
     parameters
     {
         choice(name: 'SELECT_STAGE',
-                choices: ['ALL', 'Sanity_Test','API_Test','Test','Test_Logs'],
-                description: 'Select stage to run.' )
+               choices: ['ALL', 'Sanity_Test', 'API_Test','Test','Test_Logs'],
+               description: 'Select stage to run.')
     }
 
     environment
     {
         CONTAINER_NAME = 'flask_api-container'  // Name of the already running container
         API_URL = 'http://localhost:5000'// URL for your API
+        apiResponse = ''
     }
 
     stages
@@ -29,7 +30,10 @@ pipeline
             }
             steps
             {
-
+                script
+                {
+                    echo "123"
+                }
             }
         }
         stage('API_Test')
@@ -60,16 +64,18 @@ pipeline
                         }
 
                         // Send a request to the API
-                        def apiResponse = sh(script: "curl -s -o /dev/null -w '%{http_code}' ${API_URL}", returnStdout: true).trim()
+                        def apiResponseRaw = sh(script: "curl -s ${API_URL}", returnStdout: true).trim()
 
-                        // Check if the HTTP response code is 200 (OK)
-                        if (apiResponse == "200")
-                        {
-                            echo "API is reachable. HTTP Status: ${apiResponse}"
-                        } else
-                        {
-                            error("API is not reachable. HTTP Status: ${apiResponse}")
-                        }
+
+                        def jsonResponse = readJSON text: apiResponseRaw
+                        env.apiResponse = jsonResponse.message
+
+
+                       if (env.apiResponse) {
+                           echo "API Response: ${env.apiResponse}"
+                       } else {
+                           error("API response does not contain 'message'.")
+                       }
 
                     } catch (Exception e)
                     {
@@ -91,7 +97,10 @@ pipeline
             }
             steps
             {
-
+                script
+                {
+                    echo "123"
+                }
             }
         }
 
@@ -108,7 +117,10 @@ pipeline
             }
             steps
             {
-
+                script
+                {
+                   echo "API Response from previous stage: ${env.apiResponse}"
+                }
             }
         }
     }
