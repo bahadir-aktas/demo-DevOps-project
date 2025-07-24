@@ -1,20 +1,4 @@
-// Method to write JSON to a file
-def writeJsonToFile(data, fileName) {
-    // Convert the data to JSON format and write it to the file
-    writeFile file: fileName, text: groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(data))
-    echo "JSON data written to ${fileName}"
-}
-
-// Method to read and print from the file
-def readAndPrintFromFile(fileName) {
-    // Read the file content and print it
-    def fileContent = readFile(fileName).trim()
-    if (fileContent) {
-        echo "Content from file ${fileName}: ${fileContent}"
-    } else {
-        error("The file is empty or doesn't exist.")
-    }
-}
+def utils
 
 pipeline {
     agent any
@@ -26,12 +10,20 @@ pipeline {
     }
 
     environment {
-        CONTAINER_NAME = 'flask_api-container'  // Name of the already running container
-        API_URL = 'http://localhost:5000'  // URL for your API
-        RESPONSE_FILE = 'api_response.json'  // File to store the API response
+        CONTAINER_NAME = 'flask_api-container'
+        API_URL = 'http://localhost:5000'
+        MESSAGE_FILE = 'message.txt'
     }
 
     stages {
+        stage('Load Utils') {
+            steps {
+                script {
+                    utils = load 'utils/textUtils.groovy'
+                }
+            }
+        }
+
         stage('Sanity_Test') {
             when {
                 anyOf {
@@ -41,7 +33,7 @@ pipeline {
             }
             steps {
                 script {
-                    echo "Sanity Test stage"
+                    echo "123"
                 }
             }
         }
@@ -57,24 +49,18 @@ pipeline {
             steps {
                 script {
                     try {
-                        // Check if the container is running
                         def containerStatus = sh(script: "docker ps --filter 'name=${CONTAINER_NAME}' --format '{{.Status}}'", returnStdout: true).trim()
-
                         if (containerStatus == "") {
                             error("Docker container ${CONTAINER_NAME} is not running!")
                         } else {
                             echo "Container ${CONTAINER_NAME} is running."
                         }
 
-                        // Send a request to the API
                         def apiResponseRaw = sh(script: "curl -s ${API_URL}", returnStdout: true).trim()
+                        def message = utils.extractMessage(apiResponseRaw)
+                        utils.saveMessageToFile(message, env.MESSAGE_FILE)
 
-                        // Parse the JSON response using fully qualified JsonSlurper class
-                        def jsonSlurper = new groovy.json.JsonSlurper()
-                        def jsonResponse = jsonSlurper.parseText(apiResponseRaw)
-
-                        // Call the method to write JSON to the file
-                        writeJsonToFile(jsonResponse, RESPONSE_FILE)
+                        echo "API message saved: ${message}"
 
                     } catch (Exception e) {
                         error("Test failed: ${e.message}")
@@ -92,7 +78,7 @@ pipeline {
             }
             steps {
                 script {
-                    echo "Test stage"
+                    echo "123"
                 }
             }
         }
@@ -107,11 +93,11 @@ pipeline {
             }
             steps {
                 script {
-                    try {
-                        // Call the method to read and print from the file
-                        readAndPrintFromFile(RESPONSE_FILE)
-                    } catch (Exception e) {
-                        error("Failed to print response from file: ${e.message}")
+                    def message = utils.readMessageFromFile(env.MESSAGE_FILE)
+                    if (message) {
+                        echo "Read message from file: ${message}"
+                    } else {
+                        echo "No message found in file."
                     }
                 }
             }
