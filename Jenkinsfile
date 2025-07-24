@@ -1,5 +1,3 @@
-def utils
-
 pipeline {
     agent any
 
@@ -16,6 +14,7 @@ pipeline {
     }
 
     stages {
+
         stage('Load Utils') {
             steps {
                 script {
@@ -49,21 +48,28 @@ pipeline {
             steps {
                 script {
                     try {
-                        def containerStatus = sh(script: "docker ps --filter 'name=${CONTAINER_NAME}' --format '{{.Status}}'", returnStdout: true).trim()
+                        def containerStatus = sh(
+                            script: "docker ps --filter 'name=${CONTAINER_NAME}' --format '{{.Status}}'",
+                            returnStdout: true
+                        ).trim()
                         if (containerStatus == "") {
                             error("Docker container ${CONTAINER_NAME} is not running!")
                         } else {
                             echo "Container ${CONTAINER_NAME} is running."
                         }
 
-                        def apiResponseRaw = sh(script: "curl -s ${API_URL}", returnStdout: true).trim()
+                        def apiResponseRaw = sh(
+                            script: "curl -s ${API_URL}",
+                            returnStdout: true
+                        ).trim()
+
                         def message = utils.extractMessage(apiResponseRaw)
                         utils.saveMessageToFile(message, env.MESSAGE_FILE)
 
-                        echo "API message saved: ${message}"
+                        echo "API message extracted and saved: ${message}"
 
                     } catch (Exception e) {
-                        error("Test failed: ${e.message}")
+                        error("API_Test failed: ${e.message}")
                     }
                 }
             }
@@ -78,7 +84,7 @@ pipeline {
             }
             steps {
                 script {
-                    echo "123"
+                    echo "456
                 }
             }
         }
@@ -95,7 +101,7 @@ pipeline {
                 script {
                     def message = utils.readMessageFromFile(env.MESSAGE_FILE)
                     if (message) {
-                        echo "Read message from file: ${message}"
+                        echo "Message read from file: ${message}"
                     } else {
                         echo "No message found in file."
                     }
