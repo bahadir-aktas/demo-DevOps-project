@@ -84,7 +84,7 @@ pipeline {
             }
             steps {
                 script {
-                    echo "456
+                    echo "456"
                 }
             }
         }
