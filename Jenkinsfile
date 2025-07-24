@@ -1,3 +1,21 @@
+// Method to write JSON to a file
+def writeJsonToFile(data, fileName) {
+    // Convert the data to JSON format and write it to the file
+    writeFile file: fileName, text: groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(data))
+    echo "JSON data written to ${fileName}"
+}
+
+// Method to read and print from the file
+def readAndPrintFromFile(fileName) {
+    // Read the file content and print it
+    def fileContent = readFile(fileName).trim()
+    if (fileContent) {
+        echo "Content from file ${fileName}: ${fileContent}"
+    } else {
+        error("The file is empty or doesn't exist.")
+    }
+}
+
 pipeline {
     agent any
 
@@ -96,24 +114,6 @@ pipeline {
                     }
                 }
             }
-        }
-    }
-
-    // Method to write JSON to a file
-    def writeJsonToFile(data, fileName) {
-        // Convert the data to JSON format and write it to the file
-        writeFile file: fileName, text: groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(data))
-        echo "JSON data written to ${fileName}"
-    }
-
-    // Method to read and print from the file
-    def readAndPrintFromFile(fileName) {
-        // Read the file content and print it
-        def fileContent = readFile(fileName).trim()
-        if (fileContent) {
-            echo "Content from file ${fileName}: ${fileContent}"
-        } else {
-            error("The file is empty or doesn't exist.")
         }
     }
 }
