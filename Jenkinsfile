@@ -69,9 +69,8 @@ pipeline {
                         // Send a request to the API
                         def apiResponseRaw = sh(script: "curl -s ${API_URL}", returnStdout: true).trim()
 
-                        // Parse the JSON response using JsonSlurper (alternative to readJSON)
-                        import groovy.json.JsonSlurper
-                        def jsonSlurper = new JsonSlurper()
+                        // Parse the JSON response using fully qualified JsonSlurper class
+                        def jsonSlurper = new groovy.json.JsonSlurper()
                         def jsonResponse = jsonSlurper.parseText(apiResponseRaw)
 
                         // Call the method to write JSON to the file
