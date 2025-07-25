@@ -10,7 +10,6 @@ pipeline {
     environment {
         CONTAINER_NAME = 'flask_api-container'
         API_URL = 'http://localhost:5000'
-        MESSAGE_FILE = 'message.txt'
     }
 
     stages {
@@ -47,6 +46,7 @@ pipeline {
             }
             steps {
                 script {
+                    def messageFile = 'message.txt'
                     try {
                         def containerStatus = sh(
                             script: "docker ps --filter 'name=${CONTAINER_NAME}' --format '{{.Status}}'",
@@ -64,7 +64,7 @@ pipeline {
                         ).trim()
 
                         def message = utils.extractMessage(apiResponseRaw)
-                        utils.saveMessageToFile(message, env.MESSAGE_FILE)
+                        utils.saveMessageToFile(message, messageFile)
 
                         echo "API message extracted and saved: ${message}"
 
@@ -99,7 +99,8 @@ pipeline {
             }
             steps {
                 script {
-                    def message = utils.readMessageFromFile(env.MESSAGE_FILE)
+                    def messageFile = 'message.txt'
+                    def message = utils.readMessageFromFile(messageFile)
                     if (message) {
                         echo "Message read from file: ${message}"
                     } else {
