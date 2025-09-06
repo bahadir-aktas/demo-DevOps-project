@@ -31,7 +31,7 @@ pipeline {
             }
             steps {
                 script {
-                    echo "123"
+                    echo "Sanity Tests are done."
                 }
             }
         }
@@ -84,7 +84,7 @@ pipeline {
             }
             steps {
                 script {
-                    echo "456"
+                    echo "Tests are in progress"
                 }
             }
         }
