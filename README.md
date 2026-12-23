@@ -35,7 +35,7 @@ Hat başlatılırken `SELECT_STAGE` seçeneğiyle hangi adımların çalışaca�
 
 **Hazırlık**
 
-1. Linux bir makineye [Jenkins](https://www.jenkins.io/doc/book/installing/linux/) ve [Docker](https://docs.docker.com/engine/install/) kurun. Jenkins kurulumunda önerilen eklentileri seçin.
+1. Linux bir makineye [Jenkins](https://www.jenkins.io/doc/book/installing/linux/) ve [Docker](https://docs.docker.com/engine/install/) kurun. Jenkins kurulumunda önerilen eklentileri seçin. Makinede `curl` de kurulu olmalı; hat API'ye onunla istek gönderir.
 2. `jenkins` kullanıcısına Docker izni verin ve Jenkins'i yeniden başlatın:
 
    ```
